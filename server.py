@@ -37,30 +37,39 @@ def sendData(cs, data):
     cs.send(encodedData)  # sends to client
 
 
+class Server:
+    def __init__(self, host, port):
+        self.host = host
+        self.port = port
+        # creation of socket object helped through: https://realpython.com/python-sockets/
+        self.controller = socket.socket(socket.AF_INET, socket.SOCK_STREAM)  # creates socket object
+        self.clients = []  # list stores the client socket info
+
+    def start(self):
+        self.controller.bind((self.host, self.port))  # socket binds to the host and port
+        self.controller.listen(5)  # listens for connecting, maximum of 5
+        print(f"[*] Listening on {self.host}:{self.port}")  # lets user know it's listening
+
+        numClients = int(input("Enter the number of clients to wait for: "))  # user says how many upcoming clients
+
+        for _ in range(numClients):
+            client, addr = self.controller.accept()  # accepts connection gets client and address
+            client_data = receiveData(client)  # receive data from the client
+            clientHostname = client_data.get('hostname', 'Unknown')  # gets the client's hostname from the data sent
+            print(f"[*] Accepted connection from {clientHostname}:{addr[1]}")  # prints client's hostname and port
+            self.clients.append((client, addr, clientHostname))  # adds client's info to the list
+
+        # closes all client connections
+        for clientSocket, _ in self.clients:
+            clientSocket.close()
+
+
 def startController():
     host = '0.0.0.0'  # listens on all available interfaces
     port = 8888       # port to listen on
-
-    # creation of socket object helped through: https://realpython.com/python-sockets/
-    controller = socket.socket(socket.AF_INET, socket.SOCK_STREAM)  # creates socket object
-
-    controller.bind((host, port))  # socket binds to the host and port
-
-    controller.listen(5)  # listens for connecting, maximum of 5
-    print(f"[*] Listening on {host}:{port}")  # lets user know it's listening
-
-    numClients = int(input("Enter the number of clients to wait for: "))  # user says how many connections are expected
-
-    clients = []  # list stores the client socket info
-
-    # accepts connections from clients
-    for _ in range(numClients):
-        client, addr = controller.accept()  # accepts connection gets client and address
-        client_data = receiveData(client)  # receive data from the client
-        client_hostname = client_data.get('hostname', 'Unknown')  # gets the client's hostname from the data sent
-        print(f"[*] Accepted connection from {client_hostname}:{addr[1]}")  # prints client's hostname and port
-        clients.append((client, addr, client_hostname))  # adds client's info to the list
+    server = Server(host, port)
+    server.start()  # starts class
 
 
-if __name__ == "__main__":  # starts the controller
+if __name__ == "__main__":  # starts the controller if server.py ran
     startController()
