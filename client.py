@@ -31,6 +31,44 @@ class Client:
         self.client.connect((self.serverAddress, self.port))  # connects to IP from CL and port
         self.sendData({"hostname": self.clientHostname})  # sends hostname to server
 
+        while True:  # receives command from server
+            receivedCommand = receiveData(self.client)
+            command = receivedCommand.get("command", "").lower()  # gets command sent from server
+
+            if self.osPlatform == "Linux":
+                # if the OS is linux and the command is x, it sends that data, gained from function, to the server
+                if command == "get_users":
+                    self.sendData({"userList": linuxUsers()})
+
+                elif command == "get_ports":
+                    self.sendData({"portsList": linuxPorts()})
+
+                elif command == "get_procs":
+                    self.sendData({"procsList": linuxProcesses()})
+
+                elif command == "get_crons":
+                    self.sendData({"cronsList": linuxCronJobs()})
+
+                elif command == "exit":
+                    break
+
+            elif self.osPlatform == "Windows":
+                # if the OS is Windows and the command is x, it sends that data, gained from function, to the server
+                if command == "get_users":
+                    self.sendData({"userList": windowsUsers()})
+
+                elif command == "get_ports":
+                    self.sendData({"portsList": windowsPorts()})
+
+                elif command == "get_procs":
+                    self.sendData({"procsList": windowsProcesses()})
+
+                elif command == "get_crons":
+                    self.sendData({"cronsList": windowsCronJobs()})
+
+                elif command == "exit":
+                    break
+
     def sendData(self, data):
         """
         function that converts data to json, compresses it using zlib and sends it through socket
