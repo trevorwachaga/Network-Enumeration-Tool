@@ -8,18 +8,22 @@ from client import Client
 
 
 def main():
-    if len(sys.argv) != 3:
-        print("Usage: python main.py <server/client> <ip_address>")  # usage tp run main.py
-        sys.exit(1)
+    if len(sys.argv) < 2 or len(sys.argv) > 3:
+        print("Usage: python main.py <server/client> [<ip_address> for client mode]")
+        sys.exit()
 
     mode = sys.argv[1].lower()  # either server or client
-    serverIP = sys.argv[2]  # stores IP from cl in variable
 
     if mode == 'server':
         serverThread = threading.Thread(target=startServer)
         serverThread.start()  # starts the server in a different thread so main can still be used
     elif mode == 'client':
-        startClient(serverIP)  # starts the client with provided IP address
+        if len(sys.argv) != 3:
+            print("Usage: python main.py client <ip_address>")
+            sys.exit()
+        else:
+            serverIP = sys.argv[2]  # stores IP from cl in variable
+            startClient(serverIP)  # starts the client with provided IP address
     else:
         print("Invalid mode. Please use 'server' or 'client'.")
 
