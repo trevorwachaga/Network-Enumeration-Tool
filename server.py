@@ -1,7 +1,7 @@
 import socket
 import json
 import zlib
-from printingResults import printUsers, printPorts, printProcs, printCrons  # imports file that prints data
+from functionsFile.printingResults import printUsers, printPorts, printProcs, printCrons  # imports file that prints data
 
 
 def receiveData(s, bufferSize=4096):
@@ -39,9 +39,21 @@ def sendData(cs, data):
 
 
 def saveData(data, dataType, clientName):
-    filename = f"{clientName}_{dataType}_data.txt"
-    with open(filename, 'w') as f:
-        f.write(data)
+    """
+    function that saves data from client into a file
+    :param data: data from client machine
+    :param dataType: either users, ports, processes or cronjob
+    :param clientName: name of connected client
+    :return:
+    """
+    outputDir = "clientOutput"
+    filename = f"{outputDir}/{clientName}_{dataType}_data.txt"  # saved under client name and data type
+    with open(filename, 'w') as f:  # uses write as it rewrites previous data
+        if isinstance(data, list):  # used so users can be saved into file
+            formatted_data = "\n".join(data)
+        else:
+            formatted_data = str(data)
+        f.write(formatted_data)
 
 
 class Server:
