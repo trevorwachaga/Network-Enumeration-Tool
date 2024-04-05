@@ -38,6 +38,12 @@ def sendData(cs, data):
     cs.send(encodedData)  # sends to client
 
 
+def saveData(data, dataType, clientName):
+    filename = f"{clientName}_{dataType}_data.txt"
+    with open(filename, 'w') as f:
+        f.write(data)
+
+
 class Server:
     def __init__(self, host, port):
         self.host = host
@@ -50,7 +56,7 @@ class Server:
         self.controller.bind((self.host, self.port))  # socket binds to the host and port
         self.controller.listen(5)  # listens for connecting, maximum of 5
         print(f"[*] Listening on {self.host}:{self.port}")  # lets user know it's listening
-
+        print(f"[*] Server IP address: {socket.gethostbyname(socket.gethostname())}")  # states IP of server machine
         numClients = int(input("Enter the number of clients to wait for: "))  # user says how many upcoming clients
 
         for _ in range(numClients):  # for all connected clients
@@ -101,11 +107,15 @@ class Server:
         for key, value in commandsMap.items():
             print(f"{key}: {value}")
 
-        choice = int(input("Enter the number corresponding to the command you want to send to all clients: "))
+        choice = None
+        while choice not in commandsMap:
+            choice = int(input("Enter the number corresponding to the command you want to send to all clients: "))
+            try:
+                choice = int(choice)
+            except ValueError:
+                print("Invalid Choice, try again")
+
         command = commandsMap.get(choice)  # command that will be sent to clients
-        if not command:
-            print("Invalid choice. Exiting.")
-            return
 
         # this sends selected command to the clients connected
         for clientSocket, clientAddress, clientHostname in self.clients:
@@ -132,15 +142,23 @@ class Server:
             print("Available commands:")
             for key, value in commandsMap.items():
                 print(f"{key}: {value}")
-            choice = int(input(f"Enter the number corresponding to the command you want to send to {clientHostname}: "))
-            command = commandsMap.get(choice)  # gets selected number from user and gets command
-            if command:
-                sendData(clientSocket, {"command": command})  # sends the command to the client
-            else:
-                print("Invalid choice. Skipping this client.")
+
+            choice = None
+            while choice not in commandsMap:
+                # user must input valid number before the code continues
+                choice = int(input(f"Enter the number corresponding to the command you want to send to {clientHostname}: "))
+            try:
+                choice = int(choice)
+                if choice in commandsMap:
+                    command = commandsMap.get(choice)
+                    sendData(clientSocket, {"command": command})
+                    print(f"Command '{command}' sent to {clientHostname}.")
+                else:
+                    print("Invalid choice. Please enter a valid number.")
+            except ValueError:
+                print("Invalid choice. Please enter a valid number.")
 
         print("\nCommands sent to all clients.")
-
         self.displayClientResults()  # calls method that displays results from client
 
     def displayClientResults(self):
@@ -153,12 +171,16 @@ class Server:
             # conditional statements that identifies 'name' of data and then displays the result
             if 'userList' in result:
                 printUsers(result['userList'])
+                saveData((result['userList']), 'user', clientHostname)
             elif 'portsList' in result:
                 printPorts(result['portsList'])
+                saveData((result['portsList']), 'ports', clientHostname)
             elif 'procsList' in result:
                 printProcs(result['procsList'])
+                saveData((result['procsList']), 'processes', clientHostname)
             elif 'cronsList' in result:
                 printCrons(result['cronsList'])
+                saveData((result['cronsList']), 'cronjob', clientHostname)
 
 
 def startController():
