@@ -1,7 +1,6 @@
 import threading
 import sys
 
-
 # imports server and client start functions from respective files
 from server import Server
 from client import Client
