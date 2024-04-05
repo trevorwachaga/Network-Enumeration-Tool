@@ -28,6 +28,8 @@ To use the Network Enumeration Tool, follow the instructions below:
 6. Follow the prompts on the server terminal to send commands to the clients.
 
 ## How the Tool Works
+https://github.coventry.ac.uk/storage/user/5749/files/7c4a7b60-c3ee-4790-ad14-9743d2764095
+
 The Network Enumeration Tool consists of two main components: a server and multiple clients.
 The server runs and immediately listens, it then asks the user how many clients to wait for.
 Then the client can be run, and then it connects to the server. 
