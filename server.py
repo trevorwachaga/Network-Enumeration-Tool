@@ -1,6 +1,7 @@
 import socket
 import json
 import zlib
+from printingResults import printUsers, printPorts, printProcs, printCrons  # imports file that prints data
 
 
 def receiveData(s, bufferSize=4096):
@@ -71,7 +72,7 @@ class Server:
                 self.sendCommandAll()  # takes user to function that sends to all
 
             elif choice.lower() == "2":
-                pass  # will take user to function that sends different commands to each client
+                self.sendDifferent()  # will take user to function that sends different commands to each client
 
             elif choice.lower() == "3":
                 print("\nGoodbye!\n")
@@ -86,7 +87,7 @@ class Server:
 
     def sendCommandAll(self):
         """
-        function allows commands to be sent to all connected clients
+        method allows commands to be sent to all connected clients
         """
         # dictionary mapping used to correspond commands with numbers (easier to navigate)
         commandsMap = {
@@ -111,12 +112,45 @@ class Server:
             sendData(clientSocket, {"command": command})  # attached to 'command' so client knows what command
         print("\nCommand sent to all clients.")
 
-        # this receives the data from the client
+        self.displayClientResults()  # calls method that displays from client
+
+    def sendDifferent(self):
+        """
+        method to send different commands to each connected client
+        :return:
+        """
+        commandsMap = {
+            1: 'get_users',
+            2: 'get_ports',
+            3: 'get_procs',
+            4: 'get_crons'
+        }
+
+        # iterates over each connected client, uses enumerate to keep track of the index of each client and its data
+        for index, (clientSocket, clientAddress, clientHostname) in enumerate(self.clients, 1):
+            print(f"\nClient {index}: {clientHostname}")
+            print("Available commands:")
+            for key, value in commandsMap.items():
+                print(f"{key}: {value}")
+            choice = int(input(f"Enter the number corresponding to the command you want to send to {clientHostname}: "))
+            command = commandsMap.get(choice)  # gets selected number from user and gets command
+            if command:
+                sendData(clientSocket, {"command": command})  # sends the command to the client
+            else:
+                print("Invalid choice. Skipping this client.")
+
+        print("\nCommands sent to all clients.")
+
+        self.displayClientResults()  # calls method that displays results from client
+
+    def displayClientResults(self):
+        """
+        method to display results of command, used so code is not repeated
+        """
         for clientSocket, clientAddress, clientHostname in self.clients:
-            result = receiveData(clientSocket)
-            print(f"\nReceived data from {clientHostname}:")  # user knows which client the data is from
-            # client sends data back with name of what it is
-            # makes it easy for server to recognise
+            result = receiveData(clientSocket)  # receives data from client
+            print(f"\nReceived data from {clientHostname}:")
+            # conditional statements that identifies 'name' of data and then displays the result
             if 'userList' in result:
                 printUsers(result['userList'])
             elif 'portsList' in result:
@@ -125,47 +159,6 @@ class Server:
                 printProcs(result['procsList'])
             elif 'cronsList' in result:
                 printCrons(result['cronsList'])
-
-
-def printUsers(usersData):
-    """
-    function that displays users
-    :param usersData: result of client data, which will contain users
-    :return:
-    """
-    print("\nUser information:")
-    for user in usersData:
-        print(user)
-
-
-def printPorts(portsData):
-    """
-    function that displays port information
-    :param portsData: result of client data, which will contain ports
-    :return:
-    """
-    print("\nPort information:")
-    print(portsData)
-
-
-def printProcs(procsData):
-    """
-    function that displays processes information
-    :param procsData: result of client data, which will contain processes
-    :return:
-    """
-    print("\nProcesses information:")
-    print(procsData)
-
-
-def printCrons(cronsData):
-    """
-    function that prints cronjob information
-    :param cronsData: result of client data, which will contain cronjob
-    :return:
-    """
-    print("\nCronjob information")
-    print(cronsData)
 
 
 def startController():
