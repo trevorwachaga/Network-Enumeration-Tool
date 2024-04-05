@@ -3,8 +3,8 @@ import json
 import zlib
 import platform
 import sys
-from linuxFunctions import linuxUsers, linuxPorts, linuxProcesses, linuxCronJobs
-from windowsFunctions import windowsUsers, windowsPorts, windowsProcesses, windowsCronJobs
+from functionsFile.linuxFunctions import linuxUsers, linuxPorts, linuxProcesses, linuxCronJobs
+from functionsFile.windowsFunctions import windowsUsers, windowsPorts, windowsProcesses, windowsCronJobs
 
 
 def receiveData(s, bufferSize=4096):
